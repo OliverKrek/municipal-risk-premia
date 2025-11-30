@@ -1,0 +1,36 @@
+# configs/econ/econ.yaml
+
+rep:
+  beta: 0.997
+  psi: 1.5
+  gamma: 8
+
+state:
+  beta: 0.9
+  psi: 2
+  gamma: 5
+
+process:
+  xBar: 0.006
+  sigC: 0.008
+  rhoX: 0.982
+  phiE: 0.13
+  rhoZ: 0.983
+  sigZ: 0.012
+  corrXZ: 0.9
+  phi: 3
+
+default: 
+  theta: 0.1
+  delta: 0.3
+  rRate: 0.5
+
+gov:
+  rho_tau: 0.2
+  kappa: 0.03
+  varphi: 0.7
+  tau_star: 0.2
+  debt_star: 0.15
+
+costs:
+  largephi: 5.5

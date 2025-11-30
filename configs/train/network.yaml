@@ -1,0 +1,20 @@
+training:
+  simulation_size: 10240
+  epochs: 5000
+  batch_size: 128
+  seed: 100
+  input_dim: 4
+  output_dim: 1
+  hidden_layers:
+    - 200
+    - 200
+
+optimizer:
+  lr: 1e-5
+
+logging:
+  wandb: "online"
+
+state_init:
+  debt: 1
+  taxes: 0.6

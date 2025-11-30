@@ -1,0 +1,12 @@
+.venv/
+.env
+outputs/
+wandb/
+__pycache__/
+notebooks/
+
+ckpt_*.pth
+
+sample.png
+stanh.png
+activation.png

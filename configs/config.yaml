@@ -1,0 +1,4 @@
+# configs/config.yaml
+defaults:
+  - econ: econ
+  - train: network
