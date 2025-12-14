@@ -24,13 +24,14 @@ from utils.agents import RepAgent
 import utils.gauss_hermite as GHfuncs
 from models.default_free_model import defaultFreeModel
 from models.economic_context import EconomicContext
+import extension_cpp
 
 @hydra.main(version_base=None, config_path="../configs", config_name="config")
 def main(cfg: DictConfig) -> None:
 
     # --- 0. Setup PyTorch ---
     device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
-    torch.autograd.set_detect_anomaly(True)
+    torch.autograd.set_detect_anomaly(cfg.train.logging.debug)
     torch.set_float32_matmul_precision('high')
     print(f"Using device: {device}")
 
@@ -92,7 +93,7 @@ def main(cfg: DictConfig) -> None:
                                               shuffle=True, pin_memory=True)
     
     optimizer = torch.optim.Adam(model.parameters(), lr=cfg.train.optimizer.lr)
-    scheduler = torch.optim.lr_scheduler.MultiStepLR(optimizer=optimizer, milestones=[2000, 4000], gamma=0.1)
+    scheduler = torch.optim.lr_scheduler.MultiStepLR(optimizer=optimizer, milestones=[1000, 3000], gamma=0.1)
 
     torch.save({
         "epoch": 0,
@@ -126,8 +127,27 @@ def main(cfg: DictConfig) -> None:
             if (i % 2 == 0):
                 print(f"Step: {i}, loss: {running_loss / len(data_loader.dataset)}")
             
-            if (i > 0 and i % 200 == 0):
+            if (i > 0 and i % 200 == 0 and i < 4100):
                 model.eval()
+
+                simulation_start = torch.tensor([cfg.econ.gov.debt_star, cfg.econ.gov.tau_star, 0, 0]).to(device)
+                output_tensor = torch.empty((10000, 100, 4)).to(device)
+                extension_cpp.ops.monteCarloSimulation(simulation_start, model.state_dict(), output_tensor)
+                sample = output_tensor.reshape((10000*100, 4)).to("cpu")
+                print()
+                sample_idx = torch.randperm(100 * 10000)[:sim_length]
+                sample = sample[sample_idx]
+                dataset = torch.utils.data.TensorDataset(sample, torch.zeros_like(sample))
+                data_loader = torch.utils.data.DataLoader(dataset,
+                                                            batch_size=cfg.train.training.batch_size,
+                                                            shuffle=True,
+                                                            pin_memory=True)
+                model.train()
+
+            """
+            if (i > 0 and i % 200 == 0 and i < 4100):
+                model.eval()
+
                 shocksX = np.random.normal(scale=sigX, size=sim_length)
                 shocksZ = np.random.normal(scale=cfg.econ.process.sigZ, size=sim_length)
 
@@ -173,8 +193,8 @@ def main(cfg: DictConfig) -> None:
                                                             batch_size=cfg.train.training.batch_size,
                                                             shuffle=True,
                                                             pin_memory=True)
-                
                 model.train()
+            """                
 
             if (i != 0 and i % 500 == 0):
                 torch.save({
@@ -184,8 +204,8 @@ def main(cfg: DictConfig) -> None:
                 }, f"./data/default_free/ckpt_{i}.pth")
     print(f"Step: {i}, loss: {running_loss / len(data_loader.dataset)}")
 
-    torch.save(model.state_dict(), "../data/default_free/model.pth")
-
+    torch.save(model.state_dict(), "./data/default_free/model_new.pth")
+    states_sim = sample.detach().clone()
     print(residuals)
     plt.plot(range(len(states_sim[:500, 0])), states_sim[:500, 0])
     plt.xlabel("debt")

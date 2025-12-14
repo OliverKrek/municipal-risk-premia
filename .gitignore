@@ -1,12 +1,21 @@
 .venv/
 .env
+.vscode/
 outputs/
 wandb/
+build/
 __pycache__/
 notebooks/
+extension_cpp.egg-info/
 
 ckpt_*.pth
 
 sample.png
+sample_long.png
 stanh.png
 activation.png
+
+python_test.py
+src/python_cpp_test.py
+src/test_model_load.py
+

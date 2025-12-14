@@ -1,6 +1,6 @@
 training:
   simulation_size: 10240
-  epochs: 5000
+  epochs: 7000
   batch_size: 128
   seed: 100
   input_dim: 4
@@ -10,10 +10,11 @@ training:
     - 200
 
 optimizer:
-  lr: 1e-5
+  lr: 1e-4
 
 logging:
   wandb: "online"
+  debug: False
 
 state_init:
   debt: 1
